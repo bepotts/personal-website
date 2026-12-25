@@ -29,7 +29,7 @@ This is a modern, static personal website featuring a clean layout with header, 
 
 ### Prerequisites
 
-- Node.js (v18 or higher recommended)
+- Node.js 22 (used in CI)
 - npm or yarn
 
 ### Setup
@@ -94,6 +94,23 @@ npm run build
 ```
 
 The static files will be generated in the `out/` directory, ready to be deployed to any static hosting service.
+
+## CI/CD
+
+The [CI workflow](.github/workflows/ci.yml) runs on pushes and pull requests to
+`main` and `master`. You can also run it manually from the repository's Actions tab.
+It installs dependencies from the lockfile with `npm ci`, checks lint and formatting,
+runs Jest with coverage, builds the static site, and checks TypeScript. New runs
+cancel older runs for the same branch or pull request.
+
+Successful runs publish a `static-site-<commit SHA>` artifact containing `out/`.
+A `coverage-<commit SHA>` artifact is also uploaded when coverage is available,
+including after a failed check. Both artifacts are retained for 14 days and can be
+downloaded from the workflow run's summary in GitHub Actions.
+
+Delivery currently stops at downloadable build artifacts; automatic hosting
+deployment is not configured. No deployment credentials or additional secrets are
+required. Extract the static-site artifact to deploy it to a static host.
 
 ## Development
 
