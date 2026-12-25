@@ -12,7 +12,13 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "act:list": "act --list",
+    "act:build": "act workflow_dispatch -W .github/workflows/build.yml --artifact-server-path .artifacts",
+    "act:test": "act workflow_dispatch -W .github/workflows/test.yml --artifact-server-path .artifacts",
+    "act:release": "act push -W .github/workflows/release.yml --eventpath .github/act/release.json --artifact-server-path .artifacts",
+    "act:ci": "npm run act:test && npm run act:build",
+    "act:all": "npm run act:list && npm run act:ci && npm run act:release"
   },
   "dependencies": {
     "@types/validator": "^13.15.10",

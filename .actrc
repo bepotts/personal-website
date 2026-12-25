@@ -1,0 +1,4 @@
+--platform ubuntu-latest=catthehacker/ubuntu:act-latest
+--container-architecture linux/amd64
+--concurrent-jobs 1
+--rm

@@ -1,4 +1,4 @@
-name: CI
+name: Build
 
 on:
   push:
@@ -6,12 +6,13 @@ on:
   pull_request:
     branches: [main, master]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -19,51 +20,33 @@ env:
   HUSKY: '0'
 
 jobs:
-  checks-and-build:
+  build:
+    name: Build (Node.js ${{ matrix.node-version }})
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        node-version: [22, 24, 26]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: ${{ matrix.node-version }}
           cache: 'npm'
-
       - name: Install dependencies
         run: npm ci
-
-      - name: Run linter
-        run: npm run lint
-
-      - name: Check code formatting
-        run: npm run format:check
-
-      - name: Run tests
-        run: npm run test:coverage -- --ci --runInBand
-
       - name: Build project
         run: npm run build
-
       - name: Check TypeScript
         run: npx --no-install tsc --noEmit
-
       - name: Upload static site
         uses: actions/upload-artifact@v4
         with:
-          name: static-site-${{ github.sha }}
+          name: static-site-node-${{ matrix.node-version }}-${{ github.sha }}
           path: out/
           if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload coverage report
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-${{ github.sha }}
-          path: coverage/
-          if-no-files-found: warn
           retention-days: 14
