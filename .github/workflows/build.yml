@@ -1,0 +1,52 @@
+name: Build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  HUSKY: '0'
+
+jobs:
+  build:
+    name: Build (Node.js ${{ matrix.node-version }})
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        node-version: [22, 24, 26]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build project
+        run: npm run build
+      - name: Check TypeScript
+        run: npx --no-install tsc --noEmit
+      - name: Upload static site
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-site-node-${{ matrix.node-version }}-${{ github.sha }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 14

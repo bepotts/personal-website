@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local GitHub Actions artifacts and secrets
+/.artifacts/
+/.secrets
