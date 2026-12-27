@@ -12,10 +12,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check-main:
+    name: Verify release commit is on main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout release commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require commit on main
+        if: ${{ !env.ACT }}
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo '::error::Release tags must point to a commit on main.'
+            exit 1
+          fi
+
   test:
+    needs: check-main
     uses: ./.github/workflows/test.yml
 
   build:
+    needs: check-main
     uses: ./.github/workflows/build.yml
 
   release:
