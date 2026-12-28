@@ -5,6 +5,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # TypeScript upgrades are managed manually.
+      - dependency-name: typescript
     groups:
       npm-minor-and-patch:
         update-types:
